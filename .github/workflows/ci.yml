@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Use Node.js 20.x
+      uses: actions/setup-node@v3
+      with:
+        node-version: 20.x
+        cache: 'npm'
+    
+    - name: Install dependencies (Web)
+      working-directory: ./apps/web
+      run: npm ci
+    
+    - name: Lint (Web)
+      working-directory: ./apps/web
+      run: npm run lint
+    
+    - name: Type check (Web)
+      working-directory: ./apps/web
+      run: npm run type-check
+    
+    - name: Install dependencies (API)
+      working-directory: ./apps/api
+      run: npm ci
+    
+    - name: Lint (API)
+      working-directory: ./apps/api
+      run: npm run lint
+    
+    - name: Type check (API)
+      working-directory: ./apps/api
+      run: npm run type-check
+    
+    - name: Build shared types
+      working-directory: ./packages/shared-types
+      run: npm run build
